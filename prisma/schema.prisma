@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  repositories Repository[]
+  sessions     Session[]
+}
+
+model Repository {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  owner        String
+  name         String
+  githubRepoId String
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metrics      Metric[]
+}
+
+model Metric {
+  id           Int        @id @default(autoincrement())
+  repositoryId Int
+  date         DateTime
+  commits      Int        @default(0)
+  pullRequests Int        @default(0)
+  openedIssues Int        @default(0)
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
